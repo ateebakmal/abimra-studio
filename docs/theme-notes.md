@@ -593,10 +593,42 @@ whether the new offences are in an ignored folder before chasing them.
 
 ## Still outstanding
 
-- Search results still render Dawn's product card, not `abmira-product-card`.
-- Three app embeds are installed and all load on every page. Only
-  Customify is used; SB Product Designer shows a designer on four
-  products it has no record of, because its script falls back to "is
-  there design data on this product?" when its own rule list does not
-  match.
-- Live is behind the working theme. Check before assuming a fix is out.
+Rewritten 2026-11-28. The three bullets that stood here were written in
+September and every one of them had since become false — search now renders
+`abmira-product-card`, only one app embed is left (`sb-product-designer`) after
+`e215529` removed Customify and SB Product Options, and live was brought level
+in `aea52bd` and verified level again on 2026-11-28. Recorded because a stale
+list in this file is worse than no list: sessions trust it.
+
+What is actually left:
+
+- **Dawn's CI fails on every push to `origin`.** `.github/workflows/ci.yml`,
+  `cla.yml`, `stale.yml` and `.github/dependabot.yaml` came with the fork.
+  Nothing here is built or tested, so the failure mail is noise, and dependabot
+  has opened two branches on `origin`. Trim `ci.yml` to its theme-check job and
+  delete the rest.
+- **`initDrawer` (`assets/abmira.js`) is dead code** — markup behind
+  `{%- if false -%}`, and the entry selector `[data-abmira-drawer-open]` exists
+  nowhere in the repo.
+- **Cart and lightbox strings are English literals in JS**, outside
+  `locales/` — including the `item`/`items` pluralisation at
+  `assets/abmira-cart.js:212`, and the `'item'` fallbacks at `:314` and `:460`.
+  A second language would miss all of them.
+- **Cart money uses `Intl.NumberFormat`, not the shop's money format.**
+  `assets/abmira-cart.js:45` falls back to a hard-coded `'GBP'`, and `:47`
+  formats with `document.documentElement.lang`. A merchant who sets a custom
+  money format gets cart totals that disagree with Liquid's `| money`.
+- **One duration lives in two files.** `assets/abmira-cart.js:97` waits
+  `1350`ms; `assets/abmira-cart.css:664` animates for `1.3s`. Change one and
+  the toast desynchronises from its own animation.
+- **The iOS flash on brand-story collapse is accepted, not fixed.** See the
+  collapse section above for why the compound scroll correction is the cause.
+- **Shop content placeholders** — company number, registered address, VAT
+  number, the four blank social links and the About page's `[bracket]` lines.
+  The owner's job, not a code task; `docs/running-your-store.md` covers each.
+
+`shopify theme pull` is also **not deterministic**: two pulls of live minutes
+apart returned 387 and 402 files, each missing a different random subset of
+stock Dawn assets, with zero content differences. The three-step "pull live and
+diff it" procedure above is still right, but check the file count before
+trusting a diff, or pull the files you care about with `--only`.

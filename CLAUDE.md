@@ -8,8 +8,10 @@ Operational facts for working on this theme. Where to go for everything else:
 | How a system works, and recipes | `docs/system-reference.md` |
 | Every setting on every section | `docs/settings-reference.md` (generated) |
 | Running the shop day to day, no code | `docs/merchant-guide.md` |
+| The guide handed to the store's owner | `docs/running-your-store.md` |
 | History, architecture, current state | `PROJECT_CONTEXT.md` |
 | Why a specific change was made | `git log --grep=` |
+| The designs, photos and chat archive | `ateebakmal/Abimra-Studio-Whole-folder` (private) |
 
 **Read `docs/theme-notes.md` before changing the cart, the brand story, the
 facets or the gallery colour filter.**
@@ -153,7 +155,41 @@ titles.
 
 ## Current state
 
-`main`, no other branches, **no git remote**. Five files are modified in the
-working tree: a real bug fix for collection filtering/sorting, which was
-**not** applied to `sections/abmira-search.liquid` and needs to be. See
-`PROJECT_CONTEXT.md` ("Current state") before starting anything.
+Updated 2026-11-28. Clean tree, `main` in sync with `origin/main` at
+`4c94deda`. No stashes, one local branch — the many remote branches belong to
+the `dawn` remote. Project tags: `dawn-base`, `v1-pre-3d`, `v1.0.0`, `v1.1.0`
+(every other tag is Dawn's).
+
+**Repo = staging = live.** Verified 2026-11-28: every file on live matches the
+repo, staging matches and carries nothing extra, and nothing had been changed
+in the theme editor for 18 days. The store has been transferred to the client's
+Shopify account; CLI access from this machine still worked afterwards.
+
+Note that `shopify theme pull` is **not deterministic** — two pulls of the same
+theme minutes apart returned 387 and 402 files, each missing a different random
+subset of stock Dawn assets. "Pull and diff" is only trustworthy if you check
+the file count too, or pull the specific files with `--only`.
+
+Known and deliberately left:
+
+- **The GitHub Actions workflows are Dawn's, not ours.** `.github/workflows/`
+  (`ci.yml`, `cla.yml`, `stale.yml`) and `.github/dependabot.yaml` came with
+  the fork, and now fail on every push to `origin` — that is what the CI
+  failure emails are, and dependabot has opened two branches there. Nothing in
+  this theme is built or tested by CI, so the failures mean nothing. Trim
+  `ci.yml` to its theme-check job and delete the other three when the mail gets
+  annoying.
+- **`initDrawer` in `assets/abmira.js` is dead.** Its markup sits behind
+  `{%- if false -%}` *and* its entry selector `[data-abmira-drawer-open]`
+  appears nowhere else in the repo, so it would bail even if the markup came
+  back.
+
+Not code, and the owner's to fill, but a real launch is blocked on it:
+`sections/footer-group.json:86` and `templates/page.contact.json:54` still read
+`company no. 00000000`, `1 Example Street, Manchester M1 1AA` and
+`VAT no. GB 000 0000 00`; the four social links are blank; and
+`templates/page.about.json:124` and `:126` still carry `[founder's name]` plus
+two more `[bracket]` lines. `docs/running-your-store.md` walks the owner
+through each.
+
+`PROJECT_CONTEXT.md` ("Current state") has the longer version.
